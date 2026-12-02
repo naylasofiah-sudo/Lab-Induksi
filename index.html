@@ -9,6 +9,229 @@
 body{margin:0;font-family:"Trebuchet MS","Segoe UI",sans-serif;color:#12304f;background:linear-gradient(#dff1fb,#b9dcf2);min-height:100vh}
 .wrap{max-width:1000px;margin:0 auto;padding:14px}
 h1{font-size:1.35rem;margin:4px 0 10px}
+.lead{margin:0 0 12px;max-width:70ch;line-height:1.5}
+.menu{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px}
+.mcard{flex:1 1 300px;text-align:left;background:#fff;border:3px solid #1c5fa8;border-radius:16px;padding:20px;font:inherit;color:#12304f;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.mcard:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(28,95,168,.25)}
+.mcard h2{margin:10px 0 6px;font-size:1.15rem}
+.mcard p{margin:0 0 14px;line-height:1.5}
+.mcard .go{display:inline-block;background:#1c5fa8;color:#fff;border-radius:10px;padding:7px 16px;font-weight:700}
+.mag{display:flex;height:22px;width:110px;border:2px solid #12304f}
+.mag i{flex:1;display:block}
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.bar h1{margin:0}
+.stage{position:relative;background:#f6fbff;border:3px solid #1c5fa8;border-radius:0 14px 14px 14px;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:900/440;touch-action:none}
+.readout{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.93);border:2px solid #1c5fa8;border-radius:12px;padding:8px 12px;font-size:.88rem;line-height:1.55;min-width:190px}
+.readout b{font-variant-numeric:tabular-nums;float:right;margin-left:14px}
+.readout .ggl{color:#c0392b;font-size:1rem}
+.status{padding:10px 14px;background:#fff;border-top:2px solid #1c5fa8;font-weight:700;min-height:44px}
+.panel{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.card{background:#fff;border:2px solid #9ec3e0;border-radius:14px;padding:10px 14px;flex:1 1 230px}
+.card h2{font-size:.95rem;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.b{border:2px solid #1c5fa8;background:#fff;color:#1c5fa8;border-radius:10px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+button.b:hover{background:#e6f1fb}
+button.b[aria-pressed=true]{background:#1c5fa8;color:#fff}
+button.u[aria-pressed=true]{background:#d63a2f;border-color:#d63a2f}
+button.u{color:#d63a2f;border-color:#d63a2f}
+button.s{color:#2563c9;border-color:#2563c9}
+button.s[aria-pressed=true]{background:#2563c9;color:#fff}
+input[type=range]{width:100%;accent-color:#1c5fa8}
+.sl{display:flex;justify-content:space-between;font-size:.8rem}
+.hide{display:none}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+@media(max-width:600px){.readout{font-size:.72rem;min-width:140px;padding:5px 8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="home">
+<h1>Lab Virtual Induksi Elektromagnetik</h1>
+<p class="lead">Pilih eksperimen yang ingin kamu jalankan. Kamu bisa kembali ke menu ini kapan saja.</p>
+<div class="menu">
+<button class="mcard" id="go1"><div class="mag"><i style="background:#2563c9"></i><i style="background:#d63a2f"></i></div>
+<h2>Eksperimen 1: Hukum Faraday</h2>
+<p>Gerakkan magnet keluar-masuk kumparan, ubah jumlah lilitan dan kecepatan, lalu amati GGL induksi pada galvanometer.</p><span class="go">Mulai eksperimen</span></button>
+<button class="mcard" id="go2"><div class="mag"><i style="background:#d63a2f"></i><i style="background:#2563c9"></i></div>
+<h2>Eksperimen 2: Hukum Lenz</h2>
+<p>Pilih kutub U atau S, dekatkan atau jauhkan magnet, lalu amati arah arus induksi dan medan magnet kumparan.</p><span class="go">Mulai eksperimen</span></button>
+</div>
+</div>
+<div id="lab" class="hide">
+<div class="bar"><button class="b" id="back">‹ Menu utama</button><h1 id="labTitle"></h1></div>
+<p class="lead" id="labDesc"></p>
+<div class="stage">
+<canvas id="cv"></canvas>
+<div class="readout">
+Jumlah lilitan <b id="rN">300</b><br>
+Kecepatan <b id="rV">0.00 m/s</b><br>
+ΔΦ/Δt <b id="rD">0.00 mWb/s</b><br>
+<span class="ggl">GGL (ε) <b id="rE">0.000 V</b></span>
+</div>
+<div class="status" id="status"></div>
+</div>
+<div class="panel">
+<div class="card"><h2>Jumlah lilitan kumparan</h2>
+<div class="row"><button class="b" id="n300" aria-pressed="true">300 lilitan</button><button class="b" id="n600" aria-pressed="false">600 lilitan</button></div></div>
+<div class="card"><h2>Kecepatan gerak magnet</h2>
+<input type="range" id="spd" min="60" max="600" value="300" aria-label="Kecepatan gerak magnet">
+<div class="sl"><span>Lambat</span><span>Cepat</span></div></div>
+<div class="card"><h2>Gerakkan magnet</h2>
+<div class="row"><button class="b" id="bIn">Dekatkan</button><button class="b" id="bOut">Jauhkan</button></div>
+<div style="font-size:.8rem;margin-top:6px">Atau seret magnet dengan mouse/jari.</div></div>
+<div class="card hide" id="poleBox"><h2>Kutub magnet yang didekatkan</h2>
+<div class="row"><button class="b u" id="pU" aria-pressed="true">Kutub U</button><button class="b s" id="pS" aria-pressed="false">Kutub S</button></div></div>
+</div>
+</div>
+</div>
+<script>
+const W=900,H=440,XC=450,YC=300,A=70,PHI0=5e-4,MPP=0.002,FS=2.5,MAXA=60;
+const PX=765,PY=215;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let exp=1,N=300,pole=1,vmax=300,mx=XC-330,target=mx,dragging=false,grab=0;
+let eps=0,vel=0,dPhi=0,ang=0,last=performance.now();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const g=dx=>Math.pow(1+(dx/A)**2,-1.5);
+const phi=x=>pole*PHI0*g(x-XC);
+
+function resize(){
+  const d=window.devicePixelRatio||1,w=cv.clientWidth;
+  cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+}
+addEventListener('resize',resize);
+
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',e=>{const p=pt(e);
+  if(Math.abs(p.x-mx)<75&&Math.abs(p.y-YC)<45){dragging=true;grab=p.x-mx;cv.setPointerCapture(e.pointerId);}});
+cv.addEventListener('pointermove',e=>{const p=pt(e);
+  if(dragging)target=clamp(p.x-grab,XC-360,XC);
+  cv.style.cursor=dragging?'grabbing':(Math.abs(p.x-mx)<75&&Math.abs(p.y-YC)<45?'grab':'default');});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>dragging=false));
+
+function setExp(n){
+  exp=n;
+  $('home').classList.add('hide');$('lab').classList.remove('hide');
+  $('labTitle').textContent=n==1?'Eksperimen 1: Hukum Faraday':'Eksperimen 2: Hukum Lenz';
+  $('labDesc').textContent=n==1
+    ?'Seret magnet keluar-masuk kumparan. Makin cepat magnet bergerak dan makin banyak lilitan, makin besar GGL induksi.'
+    :'Pilih kutub magnet, lalu dekatkan atau jauhkan. Arah arus induksi selalu menentang perubahan fluks.';
+  $('poleBox').classList.toggle('hide',n==1);
+  if(n==1)pole=1;else setPole(1);
+  mx=target=XC-330;vel=dPhi=eps=0;ang=0;
+  resize();
+}
+function goHome(){$('lab').classList.add('hide');$('home').classList.remove('hide');}
+function setPole(p){pole=p;$('pU').setAttribute('aria-pressed',p==1);$('pS').setAttribute('aria-pressed',p==-1);}
+function setN(n){N=n;$('n300').setAttribute('aria-pressed',n==300);$('n600').setAttribute('aria-pressed',n==600);$('rN').textContent=n;}
+$('go1').onclick=()=>setExp(1);$('go2').onclick=()=>setExp(2);$('back').onclick=goHome;
+$('n300').onclick=()=>setN(300);$('n600').onclick=()=>setN(600);
+$('pU').onclick=()=>setPole(1);$('pS').onclick=()=>setPole(-1);
+$('spd').oninput=e=>vmax=+e.target.value;
+$('bIn').onclick=()=>target=XC;$('bOut').onclick=()=>target=XC-330;
+
+function arrow(x,y,dir,col){
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.fillStyle=col;
+  ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.fill();ctx.restore();
+}
+function badge(x,y,t){
+  ctx.fillStyle=t=='U'?'#d63a2f':'#2563c9';ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);
+}
+function coilHalf(front){
+  const n=N==300?9:16,sp=150/n;
+  ctx.lineWidth=N==300?6:4;ctx.strokeStyle=front?'#e58a3a':'#9c4f18';
+  for(let i=0;i<n;i++){const xi=XC-75+(i+.5)*sp;
+    ctx.beginPath();
+    if(front)ctx.ellipse(xi,YC,13,60,0,Math.PI/2,Math.PI*1.5);else ctx.ellipse(xi,YC,13,60,0,-Math.PI/2,Math.PI/2);
+    ctx.stroke();}
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // kabel
+  ctx.strokeStyle='#3b4a5c';ctx.lineWidth=4;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(540,352);ctx.lineTo(540,412);ctx.lineTo(830,412);ctx.lineTo(830,238);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(540,248);ctx.lineTo(540,236);ctx.lineTo(700,236);ctx.stroke();
+  // galvanometer
+  ctx.fillStyle='#fff';ctx.strokeStyle='#1c5fa8';ctx.lineWidth=3;
+  ctx.beginPath();ctx.rect(665,88,200,150);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#12304f';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('Galvanometer',PX,104);ctx.fillText('◄ kiri',705,226);ctx.fillText('kanan ►',826,226);
+  ctx.strokeStyle='#12304f';ctx.lineWidth=2;
+  for(let a=-MAXA;a<=MAXA;a+=10){const r=a*Math.PI/180,l=a%30==0?14:8;
+    ctx.beginPath();ctx.moveTo(PX+Math.sin(r)*(100-l),PY-Math.cos(r)*(100-l));ctx.lineTo(PX+Math.sin(r)*100,PY-Math.cos(r)*100);ctx.stroke();}
+  ctx.fillText('0',PX,PY-72);
+  const r=ang*Math.PI/180;
+  ctx.strokeStyle='#d63a2f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(PX,PY);ctx.lineTo(PX+Math.sin(r)*90,PY-Math.cos(r)*90);ctx.stroke();
+  ctx.fillStyle='#12304f';ctx.beginPath();ctx.arc(PX,PY,6,0,7);ctx.fill();
+  // kumparan belakang
+  coilHalf(false);
+  // garis medan induksi (Lenz)
+  if(exp==2&&eps!==0){
+    const dir=eps>0?1:-1,al=Math.min(1,Math.abs(eps)/0.4+.2);
+    ctx.save();ctx.globalAlpha=al;ctx.strokeStyle='#18a05e';ctx.lineWidth=2.5;
+    for(const s of[-1,1])for(let k=0;k<3;k++){
+      const o=s*(10+k*12),h=s*(85+k*35),rx=60;
+      ctx.beginPath();ctx.moveTo(XC-rx,YC+o);ctx.lineTo(XC+rx,YC+o);
+      ctx.bezierCurveTo(XC+rx+80,YC+o,XC+rx+80,YC+h,XC,YC+h);
+      ctx.bezierCurveTo(XC-rx-80,YC+h,XC-rx-80,YC+o,XC-rx,YC+o);ctx.stroke();
+      arrow(XC+10,YC+o,dir,'#18a05e');arrow(XC,YC+h,-dir,'#18a05e');}
+    ctx.restore();
+  }
+  // magnet
+  const L=130,Hm=40,left=mx-L/2;
+  const lc=pole==1?'#2563c9':'#d63a2f',rc=pole==1?'#d63a2f':'#2563c9';
+  ctx.fillStyle=lc;ctx.fillRect(left,YC-Hm/2,L/2,Hm);ctx.fillStyle=rc;ctx.fillRect(mx,YC-Hm/2,L/2,Hm);
+  ctx.strokeStyle='#12304f';ctx.lineWidth=2.5;ctx.strokeRect(left,YC-Hm/2,L,Hm);
+  ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';
+  ctx.fillText(pole==1?'S':'U',mx-L/4,YC+1);ctx.fillText(pole==1?'U':'S',mx+L/4,YC+1);
+  if(!dragging&&Math.abs(vel)<5){ctx.fillStyle='#12304f';ctx.font='13px sans-serif';ctx.fillText('seret magnet',mx,YC-34);}
+  // kumparan depan
+  coilHalf(true);
+  if(exp==2&&eps!==0){const lp=eps<0?'U':'S';badge(XC-75,YC+88,lp);badge(XC+75,YC+88,lp=='U'?'S':'U');}
+}
+function statusText(){
+  if(exp==1){
+    if(eps===0)return 'Magnet diam atau ΔΦ/Δt = 0 → tidak ada GGL induksi, jarum galvanometer di angka 0.';
+    return 'ε = −N × ΔΦ/Δt = −'+N+' × ('+(dPhi*1000).toFixed(2)+' mWb/s) = '+eps.toFixed(3)+' V. Makin cepat magnet bergerak, makin besar simpangan jarum.';
+  }
+  if(eps===0)return 'Magnet diam → tidak ada perubahan fluks → tidak ada arus induksi.';
+  const f=pole==1?'U':'S',lp=eps<0?'U':'S';
+  return vel>0?'Kutub '+f+' didekatkan -> Kumparan membuat Kutub '+lp+' (Menolak)'
+              :'Kutub '+f+' dijauhkan -> Kumparan membuat Kutub '+lp+' (Menarik)';
+}
+function frame(t){
+  if($('lab').classList.contains('hide')){last=t;requestAnimationFrame(frame);return;}
+  const dt=Math.min(.05,(t-last)/1000)||.016;last=t;
+  const old=mx,d=target-mx,mv=vmax*dt;
+  mx+=Math.abs(d)<=mv?d:Math.sign(d)*mv;
+  const k=1-Math.exp(-dt/.06);
+  dPhi+=((phi(mx)-phi(old))/dt-dPhi)*k;
+  vel+=((mx-old)/dt-vel)*k;
+  const e=-N*dPhi;eps=Math.abs(e)<.004?0:e;
+  ang+=(clamp(-eps/FS*MAXA,-MAXA,MAXA)-ang)*(1-Math.exp(-dt/.08));
+  $('rV').textContent=(Math.abs(vel)<5?0:Math.abs(vel)*MPP).toFixed(2)+' m/s';
+  $('rD').textContent=(eps===0?0:dPhi*1000).toFixed(2)+' mWb/s';
+  $('rE').textContent=eps.toFixed(3)+' V';
+  $('status').textContent=statusText();
+  draw();requestAnimationFrame(frame);
+}
+setN(300);requestAnimationFrame(frame);
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Virtual Induksi Elektromagnetik</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",sans-serif;color:#12304f;background:linear-gradient(#dff1fb,#b9dcf2);min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:14px}
+h1{font-size:1.35rem;margin:4px 0 10px}
 .tabs{display:flex;gap:6px}
 .tab{border:0;padding:10px 18px;border-radius:12px 12px 0 0;background:#8fb8d8;color:#12304f;font:inherit;font-weight:700;cursor:pointer}
 .tab[aria-selected=true]{background:#1c5fa8;color:#fff}
